@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wi-Fi Navideño - Acceso al Sistema</title>
+    <!-- Tailwind CSS para estilos rápidos, responsivos y limpios -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Fuente Google Fonts: Inter y JetBrains Mono para el toque de ciberseguridad -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --xmas-red: #c41e3a;
+            --xmas-dark-red: #8b0000;
+            --xmas-green: #165b33;
+            --xmas-dark-green: #0f3d22;
+            --xmas-white: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--xmas-dark-green);
+            color: var(--xmas-white);
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+        }
+
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Fondo con patrón sutil navideño (rayas de bastón de caramelo en bordes) */
+        .candy-cane-border {
+            background: repeating-linear-gradient(
+                45deg,
+                #c41e3a,
+                #c41e3a 15px,
+                #ffffff 15px,
+                #ffffff 30px,
+                #165b33 30px,
+                #165b33 45px,
+                #ffffff 45px,
+                #ffffff 60px
+            );
+        }
+
+        /* Contenedor principal de las cortinas divididas */
+        .curtain-half {
+            position: fixed;
+            top: 0;
+            width: 50vw;
+            height: 100vh;
+            z-index: 40;
+            overflow: hidden;
+            transition: transform 1.25s cubic-bezier(0.77, 0, 0.175, 1);
+            will-change: transform;
+            background-color: #0b1911;
+        }
+
+        .curtain-left {
+            left: 0;
+            border-right: 2px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 4px 0 25px rgba(0, 0, 0, 0.75);
+        }
+
+        .curtain-right {
+            right: 0;
+            border-left: 2px solid rgba(255, 255, 255, 0.25);
+            box-shadow: -4px 0 25px rgba(0, 0, 0, 0.75);
+        }
+
+        /* Imagen completa estirada al 100vw dentro de cada mitad de 50vw para que encaje exacto */
+        .curtain-image {
+            position: absolute;
+            top: 0;
+            width: 100vw;
+            height: 100vh;
+            max-width: none;
+            object-fit: cover;
+            object-position: center;
+        }
+
+        .curtain-left .curtain-image {
+            left: 0;
+        }
+
+        .curtain-right .curtain-image {
+            left: -50vw;
+        }
+
+        /* Animación de apertura hacia los lados */
+        .curtain-open-left {
+            transform: translateX(-102%);
+        }
+
+        .curtain-open-right {
+            transform: translateX(102%);
+        }
+
+        /* Respaldo visual si aún no colocan virus.jpeg en el repositorio */
+        .fallback-virus-bg {
+            position: absolute;
+            top: 0;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at center, #165b33 0%, #8b0000 55%, #0a1f12 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0.95;
+        }
+
+        .curtain-left .fallback-virus-bg {
+            left: 0;
+        }
+
+        .curtain-right .fallback-virus-bg {
+            left: -50vw;
+        }
+
+        /* Ventana estilo sistema operativo "Ejecutar" */
+        .os-dialog {
+            transition: opacity 0.45s ease, transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .os-dialog-hidden {
+            opacity: 0;
+            transform: scale(0.85);
+            pointer-events: none;
+        }
+
+        /* Copos de nieve decorativos */
+        .snowflake {
+            position: fixed;
+            top: -10%;
+            color: #ffffff;
+            font-size: 1.2rem;
+            opacity: 0.75;
+            pointer-events: none;
+            z-index: 35;
+            animation: fall linear infinite;
+            text-shadow: 0 0 6px rgba(255, 255, 255, 0.8);
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh) rotate(0deg);
+            }
+            100% {
+                transform: translateY(110vh) rotate(360deg);
+            }
+        }
+
+        /* Pulso sutil para el botón Ejecutar */
+        @keyframes pulseGlow {
+            0%, 100% {
+                box-shadow: 0 0 0 0 rgba(22, 91, 51, 0.7);
+            }
+            50% {
+                box-shadow: 0 0 0 10px rgba(22, 91, 51, 0);
+            }
+        }
+
+        .btn-run-glow {
+            animation: pulseGlow 2s infinite;
+        }
+    </style>
+</head>
+<body class="h-screen w-screen overflow-hidden relative flex items-center justify-center bg-[#0f3d22]">
+
+    <!-- Contenedor de nieve animada -->
+    <div id="snowContainer" aria-hidden="true"></div>
+
+    <!-- ===================================================================== -->
+    <!-- CAPA DE FONDO: REPRODUCTOR DE VIDEO NAVIDEÑO ("xmas.mp4")             -->
+    <!-- ===================================================================== -->
+    <main id="videoStage" class="relative z-10 w-full h-full flex flex-col items-center justify-center p-3 sm:p-6 bg-gradient-to-b from-[#0f3d22] via-[#165b33] to-[#8b0000]">
+        
+        <!-- Marco festivo estilo Bastón de Caramelo -->
+        <div class="w-full max-w-5xl candy-cane-border p-2 sm:p-3 rounded-3xl shadow-2xl">
+            <div class="bg-[#fffafa] text-gray-900 rounded-2xl overflow-hidden shadow-inner flex flex-col">
+                
+                <!-- Barra superior festiva -->
+                <header class="bg-gradient-to-r from-[#c41e3a] via-[#a3162e] to-[#165b33] text-white px-4 py-3 sm:px-6 sm:py-4 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2.5">
+                        <span class="text-2xl" role="img" aria-label="Árbol de navidad">🎄</span>
+                        <div>
+                            <h1 class="font-extrabold text-base sm:text-xl tracking-tight leading-tight">
+                                ¡Feliz Navidad! Protocolo Wi-Fi Completado
+                            </h1>
+                            <p class="text-xs sm:text-sm text-red-100 font-mono-tech">
+                                Regla #1 de Ciberseguridad: Nunca escanees QRs desconocidos 😉
+                            </p>
+                        </div>
+                    </div>
+                    <button id="replayCurtainBtn" type="button" class="bg-white/20 hover:bg-white/30 active:scale-95 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 backdrop-blur-sm border border-white/30 cursor-pointer">
+                        <span>🔄</span>
+                        <span>Repetir Broma</span>
+                    </button>
+                </header>
+
+                <!-- Contenedor del Video xmas.mp4 -->
+                <div class="relative w-full aspect-video bg-black flex items-center justify-center overflow-hidden">
+                    <video 
+                        id="xmasVideo" 
+                        src="xmas.mp4" 
+                        class="w-full h-full object-contain" 
+                        playsinline 
+                        loop 
+                        controls
+                        preload="auto">
+                        Tu navegador no soporta la reproducción de video HTML5.
+                    </video>
+
+                    <!-- Mensaje de respaldo elegante en caso de que xmas.mp4 aún no esté en la carpeta -->
+                    <div id="videoFallback" class="hidden absolute inset-0 bg-gradient-to-br from-[#0f3d22] to-[#8b0000] text-white p-6 flex flex-col items-center justify-center text-center">
+                        <div class="bg-white/10 backdrop-blur-md border border-white/25 rounded-2xl p-6 max-w-md shadow-xl">
+                            <div class="text-5xl mb-3">🎅🐱🎶</div>
+                            <h2 class="text-xl font-bold mb-2">¡El telón se ha abierto con éxito!</h2>
+                            <p class="text-sm text-gray-100 mb-4 leading-relaxed">
+                                Aquí se reproducirá automáticamente tu archivo <code class="bg-black/40 px-2 py-0.5 rounded font-mono-tech text-green-300">xmas.mp4</code> en cuanto lo guardes en la misma carpeta del repositorio junto a este <code class="bg-black/40 px-2 py-0.5 rounded font-mono-tech text-red-200">index.html</code>.
+                            </p>
+                            <span class="inline-block bg-[#c41e3a] text-white text-xs font-bold uppercase tracking-wider px-4 py-2 rounded-full shadow">
+                                ¡Feliz Intercambio Navideño!
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Pie de tarjeta con controles rápidos -->
+                <footer class="bg-[#f8f9fa] px-4 py-3 sm:px-6 flex flex-wrap items-center justify-between gap-3 border-t border-gray-200">
+                    <div class="flex items-center gap-2 text-xs sm:text-sm text-gray-700 font-medium">
+                        <span class="inline-block w-2.5 h-2.5 rounded-full bg-[#165b33] animate-ping"></span>
+                        <span>Conexión segura establecida: <strong>Santa_Clause_Free_WiFi</strong></span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button id="toggleMuteBtn" type="button" class="bg-[#165b33] hover:bg-[#0f3d22] text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-xl transition shadow cursor-pointer">
+                            🔊 Silenciar / Activar Audio
+                        </button>
+                    </div>
+                </footer>
+            </div>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- CAPA FRONTAL: CORTINA DIVIDIDA CON LA IMAGEN "virus.jpeg"             -->
+    <!-- ===================================================================== -->
+    
+    <!-- Mitad Izquierda de virus.jpeg -->
+    <div id="curtainLeft" class="curtain-half curtain-left">
+        <!-- Respaldo visual por si virus.jpeg no carga aún -->
+        <div id="fallbackLeft" class="fallback-virus-bg hidden">
+            <div class="text-center px-4">
+                <p class="font-mono-tech text-green-400 text-sm sm:text-base tracking-widest uppercase mb-2">[ ARCHIVO: virus.jpeg ]</p>
+                <div class="text-6xl sm:text-8xl mb-4">⚠️🎄👾</div>
+                <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">HO-HO-HOTSPOT DETECTADO</h2>
+            </div>
+        </div>
+        <img 
+            id="imgLeft"
+            src="virus.jpeg" 
+            alt="Portada de seguridad izquierda" 
+            class="curtain-image"
+            onerror="handleCoverImageError()"
+        >
+    </div>
+
+    <!-- Mitad Derecha de virus.jpeg -->
+    <div id="curtainRight" class="curtain-half curtain-right">
+        <!-- Respaldo visual por si virus.jpeg no carga aún -->
+        <div id="fallbackRight" class="fallback-virus-bg hidden">
+            <div class="text-center px-4">
+                <p class="font-mono-tech text-green-400 text-sm sm:text-base tracking-widest uppercase mb-2">[ ARCHIVO: virus.jpeg ]</p>
+                <div class="text-6xl sm:text-8xl mb-4">⚠️🎄👾</div>
+                <h2 class="text-2xl sm:text-4xl font-extrabold text-white tracking-tight">HO-HO-HOTSPOT DETECTADO</h2>
+            </div>
+        </div>
+        <img 
+            id="imgRight"
+            src="virus.jpeg" 
+            alt="Portada de seguridad derecha" 
+            class="curtain-image"
+            onerror="handleCoverImageError()"
+        >
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VENTANA EMERGENTE ESTILO COMPUTADORA ("EJECUTAR")                     -->
+    <!-- ===================================================================== -->
+    <div id="runDialogOverlay" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-[2px]">
+        <div id="osRunDialog" class="os-dialog w-full max-w-md bg-[#ffffff] text-gray-900 rounded-2xl shadow-[0_20px_60px_rgba(0,0,0,0.85)] border-4 border-[#c41e3a] overflow-hidden">
+            
+            <!-- Barra de título estilo ventana de sistema operativo en rojo navideño -->
+            <div class="bg-gradient-to-r from-[#c41e3a] to-[#8b0000] text-white px-4 py-3 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="bg-white text-[#c41e3a] font-bold text-xs px-2 py-0.5 rounded font-mono-tech shadow-sm">
+                        EXE
+                    </span>
+                    <span class="font-bold text-sm sm:text-base tracking-wide">
+                        Ejecutar — WiFi_Gratis_Navidad.exe
+                    </span>
+                </div>
+                <!-- Botones decorativos de ventana -->
+                <div class="flex items-center gap-1.5" aria-hidden="true">
+                    <span class="w-3 h-3 rounded-full bg-white/40 inline-block"></span>
+                    <span class="w-3 h-3 rounded-full bg-white/40 inline-block"></span>
+                    <span class="w-3 h-3 rounded-full bg-[#165b33] border border-white inline-block"></span>
+                </div>
+            </div>
+
+            <!-- Cuerpo del cuadro de diálogo -->
+            <div class="p-6 bg-gradient-to-b from-white to-[#f8f9fa]">
+                <div class="flex items-start gap-4 mb-5">
+                    <div class="w-14 h-14 rounded-2xl bg-red-50 border-2 border-[#c41e3a]/30 flex items-center justify-center text-3xl shrink-0 shadow-sm">
+                        🎅
+                    </div>
+                    <div>
+                        <p class="text-sm sm:text-base text-gray-800 font-semibold leading-snug">
+                            Escriba el nombre del programa o presione <span class="text-[#165b33] font-bold">Ejecutar</span> para iniciar la conexión gratuita navideña.
+                        </p>
+                        <p class="text-xs text-gray-500 mt-1">
+                            Certificado firmado por: <em>Polo Norte Cybersecurity Lab</em>
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Campo simulado tipo "Abrir:" de Windows -->
+                <div class="mb-6">
+                    <label for="cmdInput" class="block text-xs font-bold uppercase tracking-wider text-gray-600 mb-1.5">
+                        Abrir:
+                    </label>
+                    <div class="flex items-center bg-gray-100 border-2 border-gray-300 rounded-xl px-3 py-2.5 font-mono-tech text-xs sm:text-sm text-[#0f3d22] font-bold shadow-inner">
+                        <span class="text-[#c41e3a] mr-2">C:\XMAS&gt;</span>
+                        <input 
+                            id="cmdInput" 
+                            type="text" 
+                            value="iniciar_regalo_navidad.exe --audio" 
+                            readonly 
+                            class="bg-transparent w-full focus:outline-none text-gray-800 cursor-default"
+                        >
+                    </div>
+                </div>
+
+                <!-- Botón principal de Ejecutar -->
+                <div class="flex flex-col sm:flex-row items-center justify-end gap-3">
+                    <button 
+                        id="executeBtn" 
+                        type="button" 
+                        class="w-full sm:w-auto btn-run-glow bg-gradient-to-r from-[#165b33] to-[#0f3d22] hover:from-[#1b6e3e] hover:to-[#134d2b] active:scale-95 text-white font-extrabold text-base sm:text-lg px-8 py-3.5 rounded-xl shadow-lg border-2 border-[#165b33] flex items-center justify-center gap-2.5 transition-all cursor-pointer"
+                    >
+                        <svg class="w-5 h-5 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M8 5v14l11-7z"/>
+                        </svg>
+                        <span>Ejecutar</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Franja inferior decorativa -->
+            <div class="h-2 w-full candy-cane-border"></div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Lógica principal de la broma interactiva de intercambio navideño
+         * 1. Genera copos de nieve sutiles.
+         * 2. Maneja el respaldo visual si "virus.jpeg" o "xmas.mp4" aún no están en la carpeta.
+         * 3. Al hacer clic en "Ejecutar", abre por la mitad "virus.jpeg" hacia los lados
+         *    y reproduce "xmas.mp4" con sonido.
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            const executeBtn = document.getElementById('executeBtn');
+            const runDialogOverlay = document.getElementById('runDialogOverlay');
+            const osRunDialog = document.getElementById('osRunDialog');
+            const curtainLeft = document.getElementById('curtainLeft');
+            const curtainRight = document.getElementById('curtainRight');
+            const xmasVideo = document.getElementById('xmasVideo');
+            const videoFallback = document.getElementById('videoFallback');
+            const replayCurtainBtn = document.getElementById('replayCurtainBtn');
+            const toggleMuteBtn = document.getElementById('toggleMuteBtn');
+            const snowContainer = document.getElementById('snowContainer');
+
+            let isOpened = false;
+
+            // Generar partículas de nieve navideña
+            function createSnowflakes() {
+                const symbols = ['❄', '❅', '❆', '•'];
+                const count = 24;
+                for (let i = 0; i < count; i++) {
+                    const flake = document.createElement('div');
+                    flake.className = 'snowflake';
+                    flake.textContent = symbols[i % symbols.length];
+                    flake.style.left = `${Math.random() * 100}vw`;
+                    flake.style.animationDuration = `${6 + Math.random() * 8}s`;
+                    flake.style.animationDelay = `${Math.random() * 5}s`;
+                    flake.style.fontSize = `${0.8 + Math.random() * 1.1}rem`;
+                    snowContainer.appendChild(flake);
+                }
+            }
+            createSnowflakes();
+
+            // Detectar si xmas.mp4 no existe todavía para mostrar aviso amigable
+            xmasVideo.addEventListener('error', () => {
+                xmasVideo.classList.add('hidden');
+                videoFallback.classList.remove('hidden');
+            });
+
+            // Acción al presionar el botón "Ejecutar"
+            function triggerExecution() {
+                if (isOpened) return;
+                isOpened = true;
+
+                // 1. Ocultar suavemente la ventana de "Ejecutar"
+                osRunDialog.classList.add('os-dialog-hidden');
+                setTimeout(() => {
+                    runDialogOverlay.classList.add('hidden');
+                }, 420);
+
+                // 2. Abrir las dos mitades de "virus.jpeg" hacia izquierda y derecha
+                curtainLeft.classList.add('curtain-open-left');
+                curtainRight.classList.add('curtain-open-right');
+
+                // Desactivar eventos de puntero en las cortinas una vez que salen de pantalla
+                setTimeout(() => {
+                    curtainLeft.style.pointerEvents = 'none';
+                    curtainRight.style.pointerEvents = 'none';
+                }, 1250);
+
+                // 3. Reproducir el video "xmas.mp4" con audio activado
+                try {
+                    xmasVideo.muted = false;
+                    xmasVideo.currentTime = 0;
+                    const playPromise = xmasVideo.play();
+                    if (playPromise !== undefined) {
+                        playPromise.catch(() => {
+                            // Si el navegador bloquea audio por alguna política estricta, intenta en silencio
+                            xmasVideo.muted = true;
+                            xmasVideo.play();
+                        });
+                    }
+                } catch (err) {
+                    console.warn('Esperando archivo xmas.mp4 en el repositorio:', err);
+                }
+            }
+
+            // Permitir ejecutar con clic o con la tecla Enter
+            executeBtn.addEventListener('click', triggerExecution);
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && !isOpened) {
+                    triggerExecution();
+                }
+            });
+
+            // Botón para volver a cerrar la cortina y repetir la broma
+            replayCurtainBtn.addEventListener('click', () => {
+                isOpened = false;
+                xmasVideo.pause();
+                xmasVideo.currentTime = 0;
+
+                curtainLeft.style.pointerEvents = 'auto';
+                curtainRight.style.pointerEvents = 'auto';
+                curtainLeft.classList.remove('curtain-open-left');
+                curtainRight.classList.remove('curtain-open-right');
+
+                setTimeout(() => {
+                    runDialogOverlay.classList.remove('hidden');
+                    // Forzar reflow para que la transición de entrada se vea fluida
+                    void osRunDialog.offsetWidth;
+                    osRunDialog.classList.remove('os-dialog-hidden');
+                }, 900);
+            });
+
+            // Botón rápido de Silenciar / Activar Audio
+            toggleMuteBtn.addEventListener('click', () => {
+                xmasVideo.muted = !xmasVideo.muted;
+                toggleMuteBtn.textContent = xmasVideo.muted 
+                    ? '🔇 Activar Audio' 
+                    : '🔊 Silenciar Audio';
+            });
+        });
+
+        // Función global por si virus.jpeg aún no se encuentra en la carpeta
+        function handleCoverImageError() {
+            const imgLeft = document.getElementById('imgLeft');
+            const imgRight = document.getElementById('imgRight');
+            const fallbackLeft = document.getElementById('fallbackLeft');
+            const fallbackRight = document.getElementById('fallbackRight');
+
+            if (imgLeft) imgLeft.classList.add('hidden');
+            if (imgRight) imgRight.classList.add('hidden');
+            if (fallbackLeft) fallbackLeft.classList.remove('hidden');
+            if (fallbackRight) fallbackRight.classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
